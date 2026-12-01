@@ -998,6 +998,20 @@ return {
     miss = { "ORG_PHISHING_SPOOF" },
   },
   {
+    name = "Jira-misbrug: \"Politiken kundeservice\" beder om betalingsoplysninger (ukendt brand)",
+    subject = "Opdatering påkrævet for at undgå afbrydelse af tjenesten - Politiken kundeservice",
+    from_name = "Politiken kundeservice", from_domain = "politikenv938.atlassian.net",
+    headers = { ["X-Atl-Po-Triggerid"] = "ari:cloud:post-office::trigger/jsm-cn-customer-invite/a445dd15" },
+    body = "POLITIKEN. Kære kunde, Der er desværre opstået problemer med behandlingen af dine betalingsoplysninger. "
+      .. "Du kan hurtigt og nemt opdatere dine betalingsoplysninger via vores sikre server. Hvis dine "
+      .. "betalingsoplysninger ikke bliver opdateret, kan din adgang til Politiken blive afbrudt. www.politiken.dk/konto "
+      .. "Med venlig hilsen Politikens Kundecenter. Powered by Jira Service Management",
+    urls = { "shorturl.at/9SvOW", "www.atlassian.com/software/jira/service-desk/powered-by" },
+    hit = { "ORG_PHISHING_JIRA_ABUSE" },
+    option = { ORG_PHISHING_REJECTED = "jira-abuse:lure" },
+    reject = true,
+  },
+  {
     name = "Ikke hacket side: almindelige mappenavne",
     subject = "Ny ordre",
     from_name = "Webshop", from_domain = "shop.example",

@@ -1,5 +1,9 @@
 # Udgivelser
 
+## 1.40.0 - 1. december 2026
+
+- Misbrug af Jira-kundeinvitationer eller Google autogen fra Gmail afvises nu også uden kendt brand, når mailen lokker med betalings- eller kontooplysninger ("betalingsoplysninger", "bekræft din konto", "payment details" m.fl.) eller er lagerplads-/pakkesvindel. Fx "Politiken kundeservice" via politikenv938.atlassian.net.
+
 ## 1.39.1 - 27. november 2026
 
 - `display-name-lookalike` ignorerer bøjninger, så fx "Service" ikke regnes som tastefejl af "services".

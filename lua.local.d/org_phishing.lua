@@ -1564,6 +1564,27 @@ local reject_spoof_reasons = {
   ["display-name-lookalike"] = true,
 }
 
+-- Lokkemad om betaling/konto. Sammen med misbrug af en platform (Jira-invitation,
+-- Google autogen fra Gmail) er det phishing, også når brandet ikke er kendt
+-- (fx "Politiken kundeservice" via politikenv938.atlassian.net).
+local abuse_lure_phrases = {
+  "betalingsoplysninger", "kortoplysninger", "opdater din betaling",
+  "opdatere din betaling", "betaling mislykkedes", "bekræft din konto",
+  "bekræft din identitet", "din adgang blive afbrudt", "adgang til din konto",
+  "payment details", "payment information", "update your payment",
+  "payment failed", "verify your account", "confirm your identity",
+}
+
+local function abuse_lure(task)
+  if task:has_symbol("ORG_PHISHING_STORAGE_SCAM")
+    or task:has_symbol("ORG_PHISHING_DELIVERY_SCAM")
+  then
+    return true
+  end
+  return subject_contains(task, abuse_lure_phrases)
+    or body_contains(task, abuse_lure_phrases)
+end
+
 -- Brandmatch + visningsnavn med forvekslelige tegn afvises for alle brands,
 -- også uden reject_on_spoof
 local function spoof_is_homoglyph(task)
@@ -1669,6 +1690,13 @@ rspamd_config:register_symbol({
         if task:has_symbol(brand.symbol) then
           hacked[#hacked + 1] = name
         end
+      end
+      -- Ukendt brand: Jira/Google-misbrug med betalings- eller kontolokkemad
+      if #hacked == 0
+        and (abused == "jira-abuse" or abused == "google-autogen")
+        and abuse_lure(task)
+      then
+        hacked[1] = "lure"
       end
       if #hacked > 0 then
         table.sort(hacked)

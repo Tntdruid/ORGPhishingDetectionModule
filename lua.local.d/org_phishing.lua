@@ -173,6 +173,12 @@ local function sender_authenticated(task)
   return false
 end
 
+-- Afsenderdomænet har en DMARC-politik, og mailen fejler den: From er forfalsket
+local function dmarc_failed(task)
+  return task:has_symbol("DMARC_POLICY_REJECT")
+    or task:has_symbol("DMARC_POLICY_QUARANTINE")
+end
+
 local function authenticated_trusted_sender(task)
   local sender_domain = from_domain(task)
   if domain_matches(sender_domain, trusted_sender_domains)
@@ -451,8 +457,12 @@ local function check_spoof(task, brand)
     return false
   end
 
-  -- Legitimt domæne betyder, at det ikke er en forfalskning
+  -- Legitimt domæne betyder, at det ikke er en forfalskning, medmindre
+  -- mailen fejler domænets egen DMARC-politik (fx From: mail@fedex.com fra Google Cloud)
   if domain_matches(from_dom, brand.domains) then
+    if dmarc_failed(task) then
+      return true, "sender-domain-forged"
+    end
     return false
   end
 
@@ -697,7 +707,7 @@ for name, brand in pairs(brands) do
 
       -- Whitelist legitime domæner
       local sender_domain = from_domain(task)
-      if domain_matches(sender_domain, brand.domains) then
+      if domain_matches(sender_domain, brand.domains) and not dmarc_failed(task) then
         logger.infox(task, "ORG_PHISHING: %s whitelisted (%s)", name, sender_domain)
         return false
       end
@@ -1076,6 +1086,8 @@ local storage_scam_phrases = {
   "risiko for at blive slettet", "lagerplads er næsten fuld", "brugt lagerplads",
   "gennemgå din lagerplads", "udvide lagerpladsen", "lageroversigt",
   "modtage nye e-mails",
+  "lagerpladsen er fuld", "lagerplads er fuld", "lagerplads er opbrugt", "lagerpladsen er opbrugt",
+  "ekstra lagerplads", "lagerpladsmuligheder",
   -- Tysk
   "speicherplatz", "cloud-speicher", "speichergrenze", "vollständig belegt",
   "sicherungskopien", "maximale kapazität",
@@ -1562,6 +1574,7 @@ local reject_spoof_reasons = {
   ["display-name-homoglyph"] = true,
   ["sender-domain-lookalike"] = true,
   ["display-name-lookalike"] = true,
+  ["sender-domain-forged"] = true,
 }
 
 -- Lokkemad om betaling/konto. Sammen med misbrug af en platform (Jira-invitation,
@@ -1585,12 +1598,13 @@ local function abuse_lure(task)
     or body_contains(task, abuse_lure_phrases)
 end
 
--- Brandmatch + visningsnavn med forvekslelige tegn afvises for alle brands,
--- også uden reject_on_spoof
+-- Brandmatch + visningsnavn med forvekslelige tegn eller brandets eget domæne,
+-- der fejler DMARC, afvises for alle brands, også uden reject_on_spoof
 local function spoof_is_homoglyph(task)
   local res = task.get_symbol and task:get_symbol("ORG_PHISHING_SPOOF")
   for _, opt in ipairs(res and res[1] and res[1].options or {}) do
-    if tostring(opt):match(":display%-name%-homoglyph$") then
+    local o = tostring(opt)
+    if o:match(":display%-name%-homoglyph$") or o:match(":sender%-domain%-forged$") then
       return true
     end
   end

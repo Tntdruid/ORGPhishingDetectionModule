@@ -1012,6 +1012,53 @@ return {
     reject = true,
   },
   {
+    name = "Punktum dk: \"Domæneregistret\" opkræver .dk-domænegebyr (umati.or.tz)",
+    subject = "Betaling af .dk domænegebyr for bregnedal.dk · Faktura DK-2026-084731",
+    from_name = "Domæneregistret", from_domain = "request.umati.or.tz",
+    body = "Domæneadministration. Hej, Vores betalingssystem har givet os besked om, at indbetalingen for bregnedal.dk "
+      .. "endnu ikke er registreret hos os. Din registrering er stadig aktiv. Fakturareference: DK-5126-845608. Du kan "
+      .. "tjekke dine oplysninger og gennemføre betalingen via linket nedenfor. Se registreringen. Betalingen bedes "
+      .. "registreret inden for 24 timer. Ellers lukkes adgangen til din e-mail og domænet bregnedal.dk, og "
+      .. "registreringen fjernes automatisk. Med venlig hilsen, Support",
+    urls = { "easycode.mx/starts/willow" },
+    hit = { "ORG_PHISHING_PUNKTUMDK", "ORG_PHISHING_SPOOF" },
+    reject = true,
+  },
+  {
+    name = "Lagerplads-svindel: \"Er din lagerplads fuld?\" (habobi.net)",
+    subject = "⚠️ Peter, Vent ikke – få styr på din lagerplads!",
+    from_name = "Din Lagerassistent", from_domain = "habobi.net",
+    body = "Er din lagerplads fuld? Når lagerpladsen er fuld, kan du ikke gemme nye billeder og filer. Hvis din "
+      .. "lagerplads er opbrugt, er dine filer i risiko for at blive slettet. Få ekstra lagerplads i dag. "
+      .. "Se lagerpladsmuligheder. Se mulighederne for at få mere plads.",
+    urls = { "yh48.habobi.net/ga/click/2-1234567-415-981" },
+    hit = { "ORG_PHISHING_STORAGE_SCAM" },
+  },
+  {
+    name = "FedEx: From mail@fedex.com fejler fedex.com's DMARC (Google Cloud, script.google.com)",
+    subject = "Din FedEx-pakke venter – Betal $8.00 for at sende",
+    from_name = "FedEx - Global Express Forsendelse / Globex", from_domain = "fedex.com",
+    body = "Leveringsmeddelelse. Din pakke er næsten fremme. Din FedEx-levering er i øjeblikket tilbageholdt på vores "
+      .. "lokale anlæg på grund af et lille embalagegebyr. Når gebyret er betalt, frigives din pakke. Forfaldent "
+      .. "beløb $8.00 USD. Frigiv min pakke. Eller besøg den sikre betalingsportal. Status: Afventer betaling.",
+    urls = { "script.google.com/macros/s/AKfycbwm5tDxaVivQqaGj2B841nsFf6R9oEoosb_jWACg7danjN-xR5S04OitB2GZBu8kRhhAQ/exec",
+      "logolook.net/wp-content/uploads/2021/07/Fedex-Logo.png" },
+    symbols = { "DMARC_POLICY_REJECT", "R_SPF_FAIL" }, dmarc_policy = "reject",
+    hit = { "ORG_PHISHING_FEDEX" },
+    option = { ORG_PHISHING_SPOOF = "FEDEX:sender-domain-forged" },
+    reject = true,
+  },
+  {
+    name = "FedEx: ægte mail fra fedex.com med gyldig DMARC (ikke spam)",
+    subject = "Din FedEx-pakke er på vej",
+    from_name = "FedEx", from_domain = "fedex.com",
+    body = "Din FedEx-forsendelse er afsendt. Følg din pakke med sporingsnummeret. Levering forventes i morgen.",
+    urls = { "www.fedex.com/fedextrack/?trknbr=123456789012" },
+    symbols = DMARC, dmarc_policy = "reject",
+    miss = { "ORG_PHISHING_FEDEX", "ORG_PHISHING_SPOOF" },
+    reject = false,
+  },
+  {
     name = "Ikke hacket side: almindelige mappenavne",
     subject = "Ny ordre",
     from_name = "Webshop", from_domain = "shop.example",

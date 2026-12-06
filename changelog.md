@@ -1,5 +1,11 @@
 # Ændringslog
 
+## 1.41.0 - 6. december 2026
+
+- Punktum dk: generiske afsendernavne som "Domæneregistret" og "Domæneadministration" samt "domænegebyr" fanges og afvises som forfalskning.
+- Lagerplads-svindel: flere danske vendinger ("lagerpladsen er fuld", "lagerplads er opbrugt", "ekstra lagerplads", "lagerpladsmuligheder").
+- Forfalsket afsenderdomæne: mail fra et brands eget domæne (fx `mail@fedex.com`), der fejler domænets DMARC-politik (reject/quarantine), hvidlistes ikke længere og afvises som forfalskning (`sender-domain-forged`).
+
 ## 1.40.0 - 1. december 2026
 
 - Misbrug af Jira-kundeinvitationer eller Google autogen fra Gmail afvises nu også uden kendt brand, når mailen lokker med betalings- eller kontooplysninger ("betalingsoplysninger", "bekræft din konto", "payment details" m.fl.) eller er lagerplads-/pakkesvindel. Fx "Politiken kundeservice" via politikenv938.atlassian.net.

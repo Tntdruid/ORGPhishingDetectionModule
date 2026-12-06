@@ -561,6 +561,11 @@ return {
     reject_on_spoof = true,
     keywords = {
       "punktum.dk",
+      "domænegebyr",
+      "domæneadministration",
+      "Domæneadministration",
+      "domæneregistret",
+      "Domæneregistret",
       "punktum hosting",
       "punktumhosting",
       "domaeneservice",
@@ -598,6 +603,13 @@ return {
       "domæneafdelingen",
       "Domæneafdeling",
       "Domæneafdelingen",
+      -- Generiske afsendernavne på falske gebyropkrævninger for .dk-domæner
+      "domæneregistret",
+      "Domæneregistret",
+      "domæneregistreringen",
+      "Domæneregistreringen",
+      "domæneadministration",
+      "Domæneadministration",
     },
     domains = {
       "punktum.dk",

@@ -1430,6 +1430,42 @@ return {
     },
   },
 
+  -- JP/Politikens Hus (Politiken, Jyllands-Posten, Ekstra Bladet) med fælles
+  -- Medielogin. Abonnentlister er lækket, så falske "opdater dine oplysninger"-mails
+  -- med avisens navn som afsender er almindelige.
+  POLITIKEN = {
+    symbol = "ORG_PHISHING_POLITIKEN",
+    score = 8.0,
+    reject_on_spoof = true,
+    keywords = {
+      "politiken",
+      "medielogin",
+      "jyllands-posten",
+      "jyllandsposten",
+      "ekstra bladet",
+      "ekstrabladet",
+    },
+    spoof_keywords = {
+      "politiken",
+      "medielogin",
+      "jyllands-posten",
+      "jyllandsposten",
+      "ekstra bladet",
+      "ekstrabladet",
+    },
+    domains = {
+      "politiken.dk",
+      "jp.dk",
+      "jyllands-posten.dk",
+      "ekstrabladet.dk",
+      "eb.dk",
+      "medielogin.dk",
+      "jppol.dk",
+    },
+    -- Artikellinks til avisen er normale i nyhedsbreve og videresendte artikler
+    url_requires_context = true,
+  },
+
   SPOTIFY = {
     symbol = "ORG_PHISHING_SPOTIFY",
     score = 8.0,

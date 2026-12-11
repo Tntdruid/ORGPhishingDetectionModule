@@ -894,7 +894,7 @@ local free_hosting_domains = {
   "storage.googleapis.com", "firebasestorage.googleapis.com", "sites.google.com",
   "forms.gle", "firebaseapp.com", "web.app",
   "s3.amazonaws.com", "s3.dualstack.us-east-1.amazonaws.com",
-  "systeme.io", "r2.dev", "pages.dev", "workers.dev", "netlify.app",
+  "systeme.io", "digitaloceanspaces.com", "r2.dev", "pages.dev", "workers.dev", "netlify.app",
   "vercel.app", "github.io", "glitch.me", "weebly.com", "wixsite.com",
   "square.site", "webflow.io", "framer.website", "tempurl.host",
   "bit.ly", "tinyurl.com", "is.gd", "cutt.ly", "rebrand.ly", "t.ly",

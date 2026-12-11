@@ -998,7 +998,7 @@ return {
     miss = { "ORG_PHISHING_SPOOF" },
   },
   {
-    name = "Jira-misbrug: \"Politiken kundeservice\" beder om betalingsoplysninger (ukendt brand)",
+    name = "Jira-misbrug: \"Politiken kundeservice\" beder om betalingsoplysninger",
     subject = "Opdatering påkrævet for at undgå afbrydelse af tjenesten - Politiken kundeservice",
     from_name = "Politiken kundeservice", from_domain = "politikenv938.atlassian.net",
     headers = { ["X-Atl-Po-Triggerid"] = "ari:cloud:post-office::trigger/jsm-cn-customer-invite/a445dd15" },
@@ -1006,6 +1006,20 @@ return {
       .. "Du kan hurtigt og nemt opdatere dine betalingsoplysninger via vores sikre server. Hvis dine "
       .. "betalingsoplysninger ikke bliver opdateret, kan din adgang til Politiken blive afbrudt. www.politiken.dk/konto "
       .. "Med venlig hilsen Politikens Kundecenter. Powered by Jira Service Management",
+    urls = { "shorturl.at/9SvOW", "www.atlassian.com/software/jira/service-desk/powered-by" },
+    hit = { "ORG_PHISHING_JIRA_ABUSE" },
+    option = { ORG_PHISHING_REJECTED = "jira-abuse:POLITIKEN" },
+    reject = true,
+  },
+  {
+    name = "Jira-misbrug: \"Weekendavisen kundeservice\" beder om betalingsoplysninger (ukendt brand)",
+    subject = "Opdatering påkrævet for at undgå afbrydelse af tjenesten - Weekendavisen kundeservice",
+    from_name = "Weekendavisen kundeservice", from_domain = "weekendavisenv938.atlassian.net",
+    headers = { ["X-Atl-Po-Triggerid"] = "ari:cloud:post-office::trigger/jsm-cn-customer-invite/a445dd15" },
+    body = "WEEKENDAVISEN. Kære kunde, Der er desværre opstået problemer med behandlingen af dine betalingsoplysninger. "
+      .. "Du kan hurtigt og nemt opdatere dine betalingsoplysninger via vores sikre server. Hvis dine "
+      .. "betalingsoplysninger ikke bliver opdateret, kan din adgang til Weekendavisen blive afbrudt. www.weekendavisen.dk/konto "
+      .. "Med venlig hilsen Weekendavisens Kundecenter. Powered by Jira Service Management",
     urls = { "shorturl.at/9SvOW", "www.atlassian.com/software/jira/service-desk/powered-by" },
     hit = { "ORG_PHISHING_JIRA_ABUSE" },
     option = { ORG_PHISHING_REJECTED = "jira-abuse:lure" },
@@ -1056,6 +1070,40 @@ return {
     urls = { "www.fedex.com/fedextrack/?trknbr=123456789012" },
     symbols = DMARC, dmarc_policy = "reject",
     miss = { "ORG_PHISHING_FEDEX", "ORG_PHISHING_SPOOF" },
+    reject = false,
+  },
+  {
+    name = "Politiken: falsk \"opdater dine oplysninger\" fra dk.co via hacket PHP-side (DigitalOcean Spaces)",
+    subject = "Undgå afbrydelse af tjenesten",
+    from_name = "Politiken", from_domain = "dk.co",
+    body = "POLITIKEN. Kære peter, Vi har bemærket, at nogle af dine kontooplysninger er forældede. For at sikre "
+      .. "uafbrudt service bedes du opdatere dine oplysninger så hurtigt som muligt. Hvis dette ikke gøres, kan det "
+      .. "resultere i annullering af dit abonnement. Du kan opdatere dine oplysninger ved at logge ind på din konto. "
+      .. "Log ind og opdater. Venlig hilsen Politiken og Medielogin.",
+    urls = { "jjunctionkelosdier.fra1.digitaloceanspaces.com/kelosdfnthkelosdeous" },
+    hit = { "ORG_PHISHING_POLITIKEN", "ORG_PHISHING_FREE_HOSTING" },
+    option = { ORG_PHISHING_SPOOF = "POLITIKEN:display-name-spoof" },
+    reject = true,
+  },
+  {
+    name = "Politiken: ægte nyhedsbrev fra politiken.dk (ikke spam)",
+    subject = "Dagens vigtigste nyheder",
+    from_name = "Politiken", from_domain = "politiken.dk",
+    body = "Godmorgen. Her er dagens vigtigste historier fra Politiken. Log ind med Medielogin for at læse hele "
+      .. "artiklen. Administrer dit abonnement under Min konto.",
+    urls = { "politiken.dk/indland/art123456/artikel", "medielogin.dk/konto" },
+    symbols = DMARC, dmarc_policy = "reject",
+    miss = { "ORG_PHISHING_POLITIKEN", "ORG_PHISHING_SPOOF" },
+    reject = false,
+  },
+  {
+    name = "Nyhedsbrev fra andet medie, der citerer Politiken (ikke spam)",
+    subject = "Ugens mediehistorier",
+    from_name = "Mediawatch", from_domain = "mediawatch.dk",
+    body = "Politiken skriver i dag, at avisen har fået nye abonnenter. Læs mere hos os. Log ind for at læse.",
+    urls = { "mediawatch.dk/artikel/123", "politiken.dk/kultur/art999" },
+    symbols = DMARC, dmarc_policy = "reject",
+    miss = { "ORG_PHISHING_SPOOF" },
     reject = false,
   },
   {

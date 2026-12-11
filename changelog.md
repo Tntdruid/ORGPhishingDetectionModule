@@ -1,5 +1,10 @@
 # Ændringslog
 
+## 1.42.0 - 11. december 2026
+
+- Nyt brand POLITIKEN (JP/Politikens Hus: Politiken, Jyllands-Posten, Ekstra Bladet, Medielogin): falske "opdater dine oplysninger"-mails med avisen som afsendernavn afvises som forfalskning.
+- Free hosting: DigitalOcean Spaces (`digitaloceanspaces.com`).
+
 ## 1.41.0 - 6. december 2026
 
 - Punktum dk: generiske afsendernavne som "Domæneregistret" og "Domæneadministration" samt "domænegebyr" fanges og afvises som forfalskning.

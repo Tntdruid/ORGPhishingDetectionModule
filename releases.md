@@ -1,5 +1,11 @@
 # Udgivelser
 
+## 1.43.0 - 15. december 2026
+
+- Nets: falske advarsler om en "mistænkelig transaktion", der skal annulleres, fanges, og mails med Nets som forfalsket afsendernavn afvises. `nexigroup.com` (Nets' moderselskab) er godkendt afsender.
+- Freemail: Zohos gratismail (`zohomail.com`, `zohomail.eu`, `zohomail.in`).
+- Free hosting: viderestillinger via `google.com/share.google?q=...`.
+
 ## 1.42.0 - 11. december 2026
 
 - Nyt brand POLITIKEN (JP/Politikens Hus: Politiken, Jyllands-Posten, Ekstra Bladet, Medielogin): falske "opdater dine oplysninger"-mails med avisen som afsendernavn afvises som forfalskning.

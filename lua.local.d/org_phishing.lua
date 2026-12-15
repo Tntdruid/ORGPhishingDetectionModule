@@ -800,7 +800,7 @@ freemail_domains = {
   "msn.com", "yahoo.com", "yahoo.dk", "ymail.com", "aol.com",
   "icloud.com", "me.com", "mac.com",
   "gmx.com", "gmx.net", "mail.com", "proton.me", "protonmail.com",
-  "zoho.com", "yandex.com", "mail.ru",
+  "zoho.com", "zohomail.com", "zohomail.eu", "zohomail.in", "yandex.com", "mail.ru",
 }
 
 local function has_foreign_url(task, brand)
@@ -911,10 +911,11 @@ function url_free_hosting(u)
   if domain_matches(host, free_hosting_domains) then
     return host
   end
-  -- Åbne viderestillinger hos Google (fx www.google.com/goto?url=...)
+  -- Åbne viderestillinger hos Google (fx www.google.com/goto?url=... og
+  -- google.com/share.google?q=...)
   if host:match("^www%.google%.[%a.]+$") or host:match("^google%.[%a.]+$") then
     local path = lower(u.get_path and u:get_path() or ""):gsub("^/", "")
-    if path:match("^goto") or path:match("^url") then
+    if path:match("^goto") or path:match("^url") or path:match("^share%.google") then
       return host .. "/" .. path:match("^%a+")
     end
   end

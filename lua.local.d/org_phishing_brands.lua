@@ -716,6 +716,7 @@ return {
   NETS = {
     symbol = "ORG_PHISHING_NETS",
     score = 9.0,
+    reject_on_spoof = true,
     keywords = {
       "nets",
       "nets betaling",
@@ -731,10 +732,24 @@ return {
       "bekræft dine betalingsoplysninger til nets",
       "nets-kontoen er spærret",
       "betalingsservice konto låst",
+      -- Falske advarsler om en fremmed korttransaktion, der skal annulleres
+      "kunde hos nets",
+      "mistænkelig transaktion",
+      "mistænkelige transaktioner",
+      "annullere transaktionen",
+      "annuller transaktionen",
+      "betalingsanmodning med dit kreditkort",
+      "sat betalingen i bero",
+    },
+    -- Ikke "betalingsservice": den drives i dag af Mastercard
+    spoof_keywords = {
+      "nets",
     },
     domains = {
       "nets.eu",
       "nets.dk",
+      -- Nets er en del af Nexi Group
+      "nexigroup.com",
       "betalingsservice.dk",
     },
     url_requires_context = true,

@@ -1107,6 +1107,38 @@ return {
     reject = false,
   },
   {
+    name = "Nets: \"Mistænkelig transaktion\" fra Zoho-gratismail med google.com/share.google",
+    subject = "Mistænkelig transaktion",
+    from_name = "Nets A/S", from_domain = "zohomail.in",
+    body = "kære kunde hos Nets. Vi har modtaget en betalingsanmodning med dit kreditkort (4571-xxxx-xxxx-xxxx), som "
+      .. "stammer fra en IP-adresse uden for Danmark! Af den grund har vi sat betalingen i bero i 24 timer. Hvis "
+      .. "transaktionen behandles af en anden person, skal du annullere transaktionen og følge vejledningen. Nets A/S",
+    urls = { "google.com/share.google?q=oslPwvDpYdQugYxM2", "www.nexigroup.com/content/dam/corp/img/logo.svg" },
+    symbols = DMARC, dmarc_policy = "reject",
+    hit = { "ORG_PHISHING_NETS", "ORG_PHISHING_FREEMAIL", "ORG_PHISHING_FREE_HOSTING" },
+    option = { ORG_PHISHING_SPOOF = "NETS:display-name-spoof" },
+    reject = true,
+  },
+  {
+    name = "Nets: ægte mail fra nexigroup.com om mistænkelig transaktion (ikke spam)",
+    subject = "Mistænkelig transaktion",
+    from_name = "Nets", from_domain = "nexigroup.com",
+    body = "Vi har registreret en mistænkelig transaktion. Kontakt Nets på telefon.",
+    urls = { "www.nets.eu/kontakt" },
+    symbols = DMARC, dmarc_policy = "reject",
+    miss = { "ORG_PHISHING_NETS", "ORG_PHISHING_SPOOF" },
+    reject = false,
+  },
+  {
+    name = "Webshop nævner Nets som betalingsudbyder (ikke spam)",
+    subject = "Ordrebekræftelse",
+    from_name = "Min Webshop", from_domain = "minwebshop.dk",
+    body = "Tak for din ordre. Betaling med kort behandles af Nets. Log ind på din konto for at se din faktura.",
+    urls = { "minwebshop.dk/konto" },
+    miss = { "ORG_PHISHING_NETS", "ORG_PHISHING_SPOOF" },
+    reject = false,
+  },
+  {
     name = "Ikke hacket side: almindelige mappenavne",
     subject = "Ny ordre",
     from_name = "Webshop", from_domain = "shop.example",

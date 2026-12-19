@@ -1,5 +1,9 @@
 # Ændringslog
 
+## 1.44.0 - 19. december 2026
+
+- 3: "3.dk", "3 Danmark" og "Hi3G" genkendes som brandet, og mails med 3 som forfalsket afsendernavn (fx "3.dk Kundesupport") afvises.
+
 ## 1.43.0 - 15. december 2026
 
 - Nets: falske advarsler om en "mistænkelig transaktion", der skal annulleres, fanges, og mails med Nets som forfalsket afsendernavn afvises. `nexigroup.com` (Nets' moderselskab) er godkendt afsender.

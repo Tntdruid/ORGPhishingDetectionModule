@@ -1151,8 +1151,13 @@ return {
   THREE = {
     symbol = "ORG_PHISHING_THREE",
     score = 8.0,
+    reject_on_spoof = true,
+    -- Selskabet hedder bare "3": kun navne, der ikke forveksles med tallet
     keywords = {
       "3 mobil",
+      "3.dk",
+      "3 danmark",
+      "hi3g",
     },
     domains = {
       "3.dk",

@@ -1139,6 +1139,40 @@ return {
     reject = false,
   },
   {
+    name = "3: \"3.dk Kundesupport\" beder om ny betalingsmetode (hacket natunakab.go.id, everbee.io)",
+    subject = "En hurtig hjælp til din betaling - 3.dk",
+    from_name = "3.dk Kundesupport", from_domain = "natunakab.go.id",
+    body = "Hej, Vi kunne ikke gennemføre din betaling for dette måneds abonnement. For at holde din service aktiv, "
+      .. "skal du opdatere din betalingsmetode inden for 5 dage. Opdater betalingsmetode. Når betalingsmetoden er "
+      .. "opdateret, vil vi automatisk forsøge betalingen igen. Med venlig hilsen, Kundesupport 3.dk. "
+      .. "3.dk · København, Danmark",
+    urls = { "email.everbee.io/subscribe?shopName=TwistedPixelDesign&ref=kEiUWr5GD",
+      "via.ritzau.dk/data/images/00652/836984f3.png" },
+    symbols = DMARC, dmarc_policy = "quarantine",
+    hit = { "ORG_PHISHING_THREE" },
+    option = { ORG_PHISHING_SPOOF = "THREE:display-name-spoof" },
+    reject = true,
+  },
+  {
+    name = "3: ægte faktura fra 3.dk (ikke spam)",
+    subject = "Din regning fra 3 er klar",
+    from_name = "3", from_domain = "3.dk",
+    body = "Hej, din regning for dit abonnement er klar. Betalingen trækkes via Betalingsservice. Se den på 3.dk.",
+    urls = { "www.3.dk/mit3" },
+    symbols = DMARC, dmarc_policy = "reject",
+    miss = { "ORG_PHISHING_THREE", "ORG_PHISHING_SPOOF" },
+    reject = false,
+  },
+  {
+    name = "Tallet 3 i tekst og domæner med 3 er ikke brandet 3 (ikke spam)",
+    subject = "Ordre 3 af 3: betaling modtaget",
+    from_name = "Shop 123.dk", from_domain = "123.dk",
+    body = "Tak for din betaling. Du har nu 3 dage til at hente pakke 3 af 3. Log ind på 123.dk for at se din konto.",
+    urls = { "www.123.dk/konto" },
+    miss = { "ORG_PHISHING_THREE", "ORG_PHISHING_SPOOF" },
+    reject = false,
+  },
+  {
     name = "Ikke hacket side: almindelige mappenavne",
     subject = "Ny ordre",
     from_name = "Webshop", from_domain = "shop.example",

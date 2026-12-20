@@ -1484,6 +1484,16 @@ return {
     },
     -- Artikellinks til avisen er normale i nyhedsbreve og videresendte artikler
     url_requires_context = true,
+    -- Andre medier linker til og citerer avisens artikler (med gyldig DMARC/DKIM)
+    trusted_senders = {
+      "watchmedier.dk",
+      "berlingske.dk",
+      "borsen.dk",
+      "dr.dk",
+      "tv2.dk",
+      "altinget.dk",
+      "zetland.dk",
+    },
   },
 
   SPOTIFY = {

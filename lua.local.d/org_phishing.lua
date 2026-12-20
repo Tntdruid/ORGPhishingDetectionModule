@@ -5,6 +5,16 @@
 local logger = require "rspamd_logger"
 logger.infox("ORG_PHISHING: modul indlæst")
 
+-- Indstillinger fra rspamd.conf.local: org_phishing { auto_fuzzy_flag = 6; debug = true; }
+local org_opts = rspamd_config:get_all_opt("org_phishing") or {}
+-- debug = true logger, hvad brandtjekket ser, for hvert brand, hvis navn findes i mailen
+local org_debug = org_opts.debug == true or org_opts.debug == "true"
+  or org_opts.debug == "yes" or org_opts.debug == 1
+if org_opts.debug ~= nil then
+  logger.infox("ORG_PHISHING: debug=%s (indstilling: %s, %s)", org_debug,
+    tostring(org_opts.debug), type(org_opts.debug))
+end
+
 ---------------------------------------------------------------------------
 -- HJÆLPEFUNKTION TIL SMÅ BOGSTAVER
 ---------------------------------------------------------------------------
@@ -69,7 +79,7 @@ local trusted_sender_domains = {
   "ejendomswatch.dk", "shippingwatch.dk", "mobilitywatch.dk", "agriwatch.dk",
   "policywatch.dk", "fodevarewatch.dk", "detailwatch.dk", "advokatwatch.dk",
   "borsen.dk", "berlingske.dk", "jyllands-posten.dk", "jp.dk",
-  "politiken.dk", "dr.dk",
+  "politiken.dk", "dr.dk", "watchmedier.dk",
 }
 
 local trusted_newsletter_domains = {
@@ -109,24 +119,110 @@ local function contains_keyword(text, keyword)
   end
 end
 
-local function contains_any(text, patterns)
-  if not text then return false end
+-- Usynlige tegn, som phishing stikker ind mellem bogstaverne, så ord som
+-- "PostNord" ikke kan matches (U+FEFF, U+200B-U+200D, U+2060, blødt bindestreg)
+local invisible_chars = {
+  "\239\187\191", "\226\128\139", "\226\128\140", "\226\128\141",
+  "\226\129\160", "\194\173",
+}
+
+local function strip_invisible(text)
+  for _, ch in ipairs(invisible_chars) do
+    text = text:gsub(ch, "")
+  end
+  return text
+end
+
+-- Gør tekst klar til matching: små bogstaver, uden QP-linjeskift, usynlige
+-- tegn og sporingsparametre. Dyrt på store mails, så resultatet genbruges.
+local function normalize_text(text)
   -- Quoted-printable soft line breaks kan splitte ord (fx "Brin=\ng").
   -- Fjern dem før matching, så brand- og kontekstfraser stadig detekteres.
   text = tostring(text):gsub("=\r\n", ""):gsub("=\n", "")
+  text = strip_invisible(text)
   -- Sporingsparametre (fx "utm_source=chatgpt.com" fra AI-henvisninger)
   -- nævner ikke brandet i selve teksten
   text = text:gsub("[Uu][Tt][Mm]_%w+=[^%s&\"'<>]*", "")
+  return lower(text)
+end
+
+-- Som contains_keyword, men teksten er allerede normaliseret (små bogstaver)
+local function keyword_in_normalized(value, keyword)
+  local needle = lower(keyword)
+  local start = 1
+  while true do
+    local match_start, match_end = value:find(needle, start, true)
+    if not match_start then
+      return false
+    end
+    local before = match_start > 1 and value:byte(match_start - 1) or nil
+    local after = match_end < #value and value:byte(match_end + 1) or nil
+    if not is_word_byte(before) and not is_word_byte(after) then
+      return true
+    end
+    start = match_end + 1
+  end
+end
+
+local function any_in_normalized(value, patterns)
   for _, p in ipairs(patterns) do
-    if contains_keyword(text, p) then
+    if keyword_in_normalized(value, p) then
       return true
     end
   end
   return false
 end
 
+local function contains_any(text, patterns)
+  if not text then return false end
+  return any_in_normalized(normalize_text(text), patterns)
+end
+
+-- Normaliseret emne og brødtekst pr. mail. Rspamd giver hvert symbol sin egen
+-- task-userdata, så task:cache_get/cache_set deler resultatet mellem symbolerne;
+-- uden dem (fx i testene) genbruges det inden for samme kald via en svag tabel.
+local normalized_fallback = setmetatable({}, { __mode = "k" })
+
+local function normalized_mail(task)
+  local cached = normalized_fallback[task]
+  if not cached and task.cache_get then
+    -- pcall: en fejl i cachen må aldrig stoppe brandtjekket
+    local ok, value = pcall(task.cache_get, task, "org_phishing_normalized")
+    cached = ok and type(value) == "table" and value or nil
+  end
+  if cached then
+    return cached
+  end
+  cached = { subject = normalize_text(task:get_subject() or ""), parts = {} }
+  for _, part in ipairs(task:get_text_parts() or {}) do
+    local c = part:get_content()
+    if c then
+      cached.parts[#cached.parts + 1] = normalize_text(c)
+    end
+  end
+  if task.cache_set then
+    pcall(task.cache_set, task, "org_phishing_normalized", cached)
+  end
+  if org_debug then
+    -- Hvad modulet ser: antal dele, længder og starten af hver del, hvor
+    -- bytes uden for ASCII vises som \ddd
+    local function show(t)
+      return (t:sub(1, 160):gsub("[^\32-\126]", function(c)
+        return "\\" .. c:byte()
+      end))
+    end
+    local raw_parts = task:get_text_parts() or {}
+    logger.infox(task, "ORG_PHISHING debug: %s tekstdele, emne='%s'", #raw_parts, show(cached.subject))
+    for i, text in ipairs(cached.parts) do
+      logger.infox(task, "ORG_PHISHING debug: del %s (%s bytes): %s", i, #text, show(text))
+    end
+  end
+  normalized_fallback[task] = cached
+  return cached
+end
+
 local function subject_contains(task, patterns)
-  return contains_any(task:get_subject(), patterns)
+  return any_in_normalized(normalized_mail(task).subject, patterns)
 end
 
 local function header_contains(task, hdr, patterns)
@@ -134,11 +230,8 @@ local function header_contains(task, hdr, patterns)
 end
 
 local function body_contains(task, patterns)
-  local parts = task:get_text_parts()
-  if not parts then return false end
-  for _, part in ipairs(parts) do
-    local c = part:get_content()
-    if c and contains_any(c, patterns) then
+  for _, text in ipairs(normalized_mail(task).parts) do
+    if any_in_normalized(text, patterns) then
       return true
     end
   end
@@ -475,6 +568,17 @@ local function check_spoof(task, brand)
     end
   end
 
+  -- Brandet som mærke i starten af emnet ("[ Punktum dk A/S ] Dit domæne ...")
+  -- udgiver sig for afsenderen, når afsendernavnet er et helt andet
+  local tag = tostring(task:get_subject() or ""):match("^%s*%[([^%]]+)%]")
+  if tag then
+    for _, kw in ipairs(spoof_keywords) do
+      if contains_keyword(tag, kw) then
+        return true, "subject-tag-spoof"
+      end
+    end
+  end
+
   -- Kompakt match: "Butik-Harald-Nyborgdk" indeholder "haraldnyborg", når
   -- skilletegn fjernes. Kun lange nøgleord for at undgå tilfældige træf.
   local compact_dn = lower(dn):gsub("[%s%p]", "")
@@ -679,6 +783,12 @@ local function check_brand(task, brand)
 
   if context_match and keyword_match then
     reasons[#reasons+1] = "context"
+  end
+
+  if org_debug and (keyword_match or url_match) then
+    logger.infox(task, "ORG_PHISHING debug: %s keyword=%s context=%s url=%s reasons=%s",
+      brand.symbol, keyword_match and "ja" or "nej", context_match and "ja" or "nej",
+      url_match and "ja" or "nej", #reasons)
   end
 
   if #reasons == 0 then
@@ -911,6 +1021,15 @@ function url_free_hosting(u)
   if domain_matches(host, free_hosting_domains) then
     return host
   end
+  -- S3-kompatible buckets hos alle udbydere (fx navn.s3.ap-northeast-2.wasabisys.com,
+  -- navn.s3.eu-central-1.amazonaws.com, navn.s3-website-us-east-1.amazonaws.com)
+  if host:match("%.s3[%.%-]") or host:match("^s3[%.%-]") then
+    return host
+  end
+  -- Blogger-sider under landedomæner (fx navn.blogspot.ro)
+  if host:match("%.blogspot%.[%a.]+$") then
+    return host
+  end
   -- Åbne viderestillinger hos Google (fx www.google.com/goto?url=... og
   -- google.com/share.google?q=...)
   if host:match("^www%.google%.[%a.]+$") or host:match("^google%.[%a.]+$") then
@@ -1020,6 +1139,8 @@ local delivery_scam_phrases = {
   -- Dansk "betal for at frigive pakken"-svindel
   "frigiv din pakke", "frigiv pakke", "afventer betaling", "betaling påkrævet",
   "kræver betaling", "importgebyr",
+  "frigive forsendelsen", "frigive din forsendelse", "frigive pakken",
+  "importbehandlingsgebyr", "tilhørende gebyrer", "returneres forsendelsen",
 }
 
 local delivery_carrier_domains = {
@@ -1062,6 +1183,42 @@ rspamd_config:register_symbol({
       return true, "named-delivery"
     end
     return true, tostring(found) .. " phrases"
+  end,
+})
+
+---------------------------------------------------------------------------
+-- USYNLIGE TEGN MELLEM BOGSTAVERNE
+---------------------------------------------------------------------------
+
+-- Et usynligt tegn efter (næsten) hvert bogstav skjuler teksten for filtre,
+-- men ikke for læseren. Ægte afsendere gør det ikke; nyhedsbreves
+-- preheader-fyld (&zwnj;&nbsp; ...) står ikke mellem bogstaver og tæller ikke.
+local invisible_between_letters = {
+  "\239\187\191%a", "\226\128\139%a", "\226\128\141%a", "\226\129\160%a",
+}
+
+rspamd_config:register_symbol({
+  name = "ORG_PHISHING_INVISIBLE_TEXT",
+  score = 6.0,
+  description = "Tekst skjult med usynlige tegn mellem bogstaverne",
+  group = "phishing_meta",
+
+  callback = function(task)
+    local count = 0
+    for _, part in ipairs(task:get_text_parts() or {}) do
+      local c = part:get_content()
+      if c then
+        c = tostring(c)
+        for _, pat in ipairs(invisible_between_letters) do
+          local _, n = c:gsub(pat, "")
+          count = count + n
+        end
+      end
+    end
+    if count < 20 then
+      return false
+    end
+    return true, tostring(count)
   end,
 })
 
@@ -1576,6 +1733,7 @@ local reject_spoof_reasons = {
   ["sender-domain-lookalike"] = true,
   ["display-name-lookalike"] = true,
   ["sender-domain-forged"] = true,
+  ["subject-tag-spoof"] = true,
 }
 
 -- Lokkemad om betaling/konto. Sammen med misbrug af en platform (Jira-invitation,
@@ -1631,7 +1789,6 @@ end
 -- Automatisk fuzzy-læring (valgfri). Slås til i rspamd.conf.local:
 --   org_phishing { auto_fuzzy_flag = 6; auto_fuzzy_weight = 10; }
 -- Mails, modulet selv afviser, læres så direkte via fuzzy_check under det flag.
-local org_opts = rspamd_config:get_all_opt("org_phishing") or {}
 local auto_fuzzy_flag = tonumber(org_opts.auto_fuzzy_flag)
 local auto_fuzzy_weight = tonumber(org_opts.auto_fuzzy_weight) or 10
 
@@ -1680,6 +1837,25 @@ rspamd_config:register_symbol({
         task:insert_result("ORG_PHISHING_REJECTED", 1.0, "delivery-scam")
         auto_fuzzy_learn(task)
         task:set_pre_result("reject", "Phishing rejected (delivery scam)", "org_phishing")
+        return
+      end
+    end
+
+    -- Brandmatch i tekst, der er skjult med usynlige tegn, afvises for alle brands
+    if task:has_symbol("ORG_PHISHING_INVISIBLE_TEXT") then
+      local hidden = {}
+      for name, brand in pairs(brands) do
+        if task:has_symbol(brand.symbol) then
+          hidden[#hidden + 1] = name
+        end
+      end
+      if #hidden > 0 then
+        table.sort(hidden)
+        local which = table.concat(hidden, "+")
+        logger.infox(task, "ORG_PHISHING: rejecting brand mail hidden with invisible characters (%s)", which)
+        task:insert_result("ORG_PHISHING_REJECTED", 1.0, "invisible-text:" .. which)
+        auto_fuzzy_learn(task)
+        task:set_pre_result("reject", "Phishing rejected (hidden text)", "org_phishing")
         return
       end
     end

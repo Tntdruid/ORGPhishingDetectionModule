@@ -7,6 +7,11 @@
 
 local DMARC = { "DMARC_POLICY_ALLOW" }
 
+-- Indsætter U+FEFF (usynligt tegn) efter hvert ASCII-bogstav, som i PostNord-svindel
+local function zw(s)
+  return (s:gsub("(%a)", "%1\239\187\191"))
+end
+
 return {
   -------------------------------------------------------------------------
   -- Punktum.dk-kampagnen
@@ -1170,6 +1175,67 @@ return {
     body = "Tak for din betaling. Du har nu 3 dage til at hente pakke 3 af 3. Log ind på 123.dk for at se din konto.",
     urls = { "www.123.dk/konto" },
     miss = { "ORG_PHISHING_THREE", "ORG_PHISHING_SPOOF" },
+    reject = false,
+  },
+  {
+    name = "PostNord: tekst skjult med U+FEFF mellem bogstaverne (MailDK via Mailjet, blogspot.ro)",
+    subject = "Pakke #326122",
+    from_name = "MailDK", from_domain = "eliterastreadores.com.br",
+    body = zw("postnord. Detaljer om din forsendelse. Hej, Vi har modtaget en forsendelse fra Amazon EU S.a r.l., "
+      .. "som fortiden er registreret til toldbehandling. For at kunne frigive forsendelsen til levering, skal "
+      .. "importmoms og de tilhørende gebyrer betales. Fakturanr: 000732-INV-520. Behandler: PostNord Danmark. "
+      .. "Samlet beløb: 66,00 DKK. Svarfrist: 5 dage. Hvis beløbet ikke er registreret inden fristen, returneres "
+      .. "forsendelsen til afsender. Vis forsendelse. PostNord A/S, Hedegaardsvej 88, 2300 København S"),
+    urls = { "donmemaileme.blogspot.ro/", "1gxwj.mjt.lu/lnk/AWEAAKq41jYAAAAAAAAABCIRZhQ" },
+    symbols = { "R_DKIM_ALLOW" }, dkim_domain = "bnc3.mailjet.com",
+    hit = { "ORG_PHISHING_POSTNORD", "ORG_PHISHING_INVISIBLE_TEXT", "ORG_PHISHING_FREE_HOSTING" },
+    option = { ORG_PHISHING_REJECTED = "invisible-text:POSTNORD" },
+    reject = true,
+  },
+  {
+    name = "Nyhedsbrev med preheader-fyld (&zwnj;&nbsp;) er ikke skjult tekst (ikke spam)",
+    subject = "Ugens tilbud",
+    from_name = "Min Butik", from_domain = "minbutik.dk",
+    body = "Ugens tilbud er her" .. string.rep("\226\128\140\194\160", 80)
+      .. " Se alle tilbud i butikken. Vi sender med PostNord.",
+    urls = { "minbutik.dk/tilbud" },
+    symbols = DMARC, dmarc_policy = "reject",
+    miss = { "ORG_PHISHING_INVISIBLE_TEXT", "ORG_PHISHING_POSTNORD" },
+    reject = false,
+  },
+  {
+    name = "Punktum dk: brandet som emnemærke \"[ Punktum dk A/S ]\" fra hacket SparkPost-konto (Wasabi S3)",
+    subject = "[ Punktum dk A/S ] Dit opsagte domænenavn er ikke længere aktivt.",
+    from_name = "Cynthia Salter-Lewis MD", from_domain = "salterlewismd.com",
+    body = "Kære Vi har tidligere sendt følgende faktura, som vi ikke har modtaget betaling for. Drejer det sig om et "
+      .. "årsgebyr, bliver domænenavnet/ene suspenderet, hvis fakturaen ikke betales. Log ind her. Hvis der ikke "
+      .. "foretages nogen handling inden for de næste 24 timer, vil dit domæne blive suspenderet. Med venlig hilsen "
+      .. "Punktum dk. Punktum dk A/S • CVR-nr. 24210375 • punktum.dk",
+    urls = { "gratitudinesollievo.s3.ap-northeast-2.wasabisys.com/frequenza" },
+    symbols = { "R_DKIM_ALLOW" },
+    hit = { "ORG_PHISHING_PUNKTUMDK", "ORG_PHISHING_FREE_HOSTING" },
+    option = { ORG_PHISHING_SPOOF = "PUNKTUMDK:subject-tag-spoof" },
+    reject = true,
+  },
+  {
+    name = "Mailingliste med eget emnemærke, der nævner Punktum, er ikke forfalskning (ikke spam)",
+    subject = "[dk-hostmasters] Spørgsmål om fornyelse",
+    from_name = "Jens Hansen", from_domain = "example.dk",
+    body = "Hej liste. Har andre fået faktura fra Punktum dk om fornyelse af domænet? Jeg skal logge ind og betale.",
+    urls = { "lists.example.dk/listinfo/dk-hostmasters" },
+    symbols = DMARC, dmarc_policy = "reject",
+    miss = { "ORG_PHISHING_SPOOF" },
+    reject = false,
+  },
+  {
+    name = "Watch Medier: nyhedsbrev, der linker til Politikens artikler (ikke spam)",
+    subject = "Dagens nyheder fra MediaWatch",
+    from_name = "MediaWatch", from_domain = "mail.watchmedier.dk",
+    body = "Politiken skriver, at avisen hæver prisen på abonnement. Log ind for at læse hele artiklen. "
+      .. "Administrer din konto og dit abonnement her.",
+    urls = { "politiken.dk/kultur/art123", "mediawatch.dk/artikel/456", "watchmedier.dk/konto" },
+    symbols = DMARC, dmarc_policy = "reject",
+    miss = { "ORG_PHISHING_POLITIKEN", "ORG_PHISHING_SPOOF" },
     reject = false,
   },
   {

@@ -1,5 +1,17 @@
 # Udgivelser
 
+## 1.45.0 - 20. december 2026
+
+- Usynlige tegn (U+FEFF, U+200B, U+200D, U+2060, blødt bindestreg) fjernes før matching, så brandnavne med et usynligt tegn mellem hvert bogstav (fx PostNord-svindel) genkendes.
+- Nyt symbol `ORG_PHISHING_INVISIBLE_TEXT`: tekst med usynlige tegn mellem bogstaverne. Sammen med et brandmatch afvises mailen (`invisible-text:<BRAND>`).
+- Pakkesvindel: flere vendinger ("frigive forsendelsen", "tilhørende gebyrer", "returneres forsendelsen" m.fl.).
+- Free hosting: Blogger-sider under landedomæner (fx `navn.blogspot.ro`).
+- Forfalskning: et brand som mærke i starten af emnet (fx "[ Punktum dk A/S ] ...") fra en afsender uden for brandet tæller som forfalskning (`subject-tag-spoof`) og afvises for brands med `reject_on_spoof`.
+- Free hosting: S3-kompatible buckets hos alle udbydere (fx `*.s3.ap-northeast-2.wasabisys.com`, `*.s3.eu-central-1.amazonaws.com`).
+- Hastighed: emne og brødtekst renses (usynlige tegn, QP, sporingsparametre) og gøres til små bogstaver én gang pr. mail i stedet for én gang pr. vending. Store mails scannes omkring 10 gange hurtigere.
+- Politiken: andre medier (Watch Medier, Berlingske, Børsen, DR, TV 2, Altinget, Zetland) må linke til avisens artikler, når afsenderen er godkendt.
+- Ny indstilling `debug = true` i `org_phishing { }` (rspamd.conf.local): logger for hvert brand, hvis navn eller link findes i mailen, om brandnavn, kontekst og link blev fundet ("ORG_PHISHING debug: ...").
+
 ## 1.44.0 - 19. december 2026
 
 - 3: "3.dk", "3 Danmark" og "Hi3G" genkendes som brandet, og mails med 3 som forfalsket afsendernavn (fx "3.dk Kundesupport") afvises.

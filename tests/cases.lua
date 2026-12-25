@@ -1239,6 +1239,40 @@ return {
     reject = false,
   },
   {
+    name = "BAUHAUS: fælles nordisk mail om databrud hos Yotpo fra bauhaus.se (ikke spam)",
+    subject = "Important information for you as a BAUHAUS customer",
+    from_name = "BAUHAUS", from_domain = "bauhaus.se",
+    body = "Vigtig information til dig som kunde hos BAUHAUS. En af vores eksterne leverandører, Yotpo, har været "
+      .. "udsat for et databrud. Vi har ingen oplysninger, der tyder på, at adgangskoder eller betalingsoplysninger er "
+      .. "blevet tilgængelige for uvedkommende. Udlever aldrig adgangskoder, kortoplysninger eller sikkerhedskoder, og "
+      .. "anvend ikke MitID på opfordring fra nogen, der kontakter dig uventet. Kontakt vores kundeservice på kc@bauhaus.dk.",
+    urls = { "trk.email.bauhaus.se/l/01MAPN4D2XAQWW55TWFTT8AB3S_0", "cdn.klaviyomail.com/logo.png" },
+    symbols = DMARC, dmarc_policy = "quarantine",
+    miss = { "ORG_PHISHING_BAUHAUS", "ORG_PHISHING_MITID", "ORG_PHISHING_SPOOF" },
+    reject = false,
+  },
+  {
+    name = "BAUHAUS: falsk tilbagebetaling med BAUHAUS som afsendernavn fra fremmed domæne",
+    subject = "Tilbagebetaling for din ordre hos BAUHAUS",
+    from_name = "BAUHAUS", from_domain = "example.net",
+    body = "Kære kunde. Din tilbagebetaling fra BAUHAUS er klar. Bekræft dine betalingsoplysninger her.",
+    urls = { "example.net/refund" },
+    symbols = DMARC, dmarc_policy = "quarantine",
+    hit = { "ORG_PHISHING_BAUHAUS" },
+    option = { ORG_PHISHING_SPOOF = "BAUHAUS:display-name-spoof" },
+  },
+  {
+    name = "BAUHAUS: forfalsket bauhaus.se, der fejler DMARC, afvises",
+    subject = "Tilbagebetaling for din ordre hos BAUHAUS",
+    from_name = "BAUHAUS", from_domain = "bauhaus.se",
+    body = "Kære kunde. Din tilbagebetaling fra BAUHAUS er klar. Bekræft dine betalingsoplysninger her.",
+    urls = { "example.net/refund" },
+    symbols = { "DMARC_POLICY_QUARANTINE" }, dmarc_policy = "quarantine",
+    hit = { "ORG_PHISHING_BAUHAUS" },
+    option = { ORG_PHISHING_SPOOF = "BAUHAUS:sender-domain-forged" },
+    reject = true,
+  },
+  {
     name = "Ikke hacket side: almindelige mappenavne",
     subject = "Ny ordre",
     from_name = "Webshop", from_domain = "shop.example",

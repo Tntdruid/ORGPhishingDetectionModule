@@ -1,5 +1,9 @@
 # Ændringslog
 
+## 1.45.1 - 25. december 2026
+
+- BAUHAUS: `bauhaus.se`, `bauhaus.no` og `bauhaus.info` er kendt som kædens egne domæner, så fælles nordiske kundemails ikke længere tæller som forfalskning.
+
 ## 1.45.0 - 20. december 2026
 
 - Usynlige tegn (U+FEFF, U+200B, U+200D, U+2060, blødt bindestreg) fjernes før matching, så brandnavne med et usynligt tegn mellem hvert bogstav (fx PostNord-svindel) genkendes.

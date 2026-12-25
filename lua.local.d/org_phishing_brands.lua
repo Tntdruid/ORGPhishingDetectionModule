@@ -1328,6 +1328,10 @@ return {
     },
     domains = {
       "bauhaus.dk",
+      -- Kæden sender fælles kundemails fra de andre landes domæner
+      "bauhaus.se",
+      "bauhaus.no",
+      "bauhaus.info",
     },
   },
 

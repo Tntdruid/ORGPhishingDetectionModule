@@ -1246,6 +1246,9 @@ local storage_scam_phrases = {
   "modtage nye e-mails",
   "lagerpladsen er fuld", "lagerplads er fuld", "lagerplads er opbrugt", "lagerpladsen er opbrugt",
   "ekstra lagerplads", "lagerpladsmuligheder",
+  -- Varianter med "lagring" i stedet for "lagerplads"
+  "lagring i skyen", "din skylagring", "overskredet din lagring", "brugt lagring",
+  "0 bytes ledig", "holdt op med at opdatere", "data vil gå tabt",
   -- Tysk
   "speicherplatz", "cloud-speicher", "speichergrenze", "vollständig belegt",
   "sicherungskopien", "maximale kapazität",

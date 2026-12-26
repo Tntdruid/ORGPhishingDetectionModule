@@ -1273,6 +1273,32 @@ return {
     reject = true,
   },
   {
+    name = "Lagersvindel: Skyen Servervagt via Gmail/autogen (lagring i skyen i stedet for lagerplads)",
+    subject = "Dit forbrug overstiger det tilladte i din aftale",
+    from_name = "Skyen Servervagt", from_domain = "gmail.com",
+    headers = { ["Message-ID"] = "<autogen-java-c55ed2e5-27e1-4b5d-ac21-55f2c334fb0f@google.com>" },
+    body = "Øjeblikkelig advarsel. Din lagring i skyen\nEr fuld lige nu\nDa du har overskredet din lagringsplan, "
+      .. "sikkerhedskopieres dine billeder, videoer, dokumenter, kontakter og personlige data ikke længere til skyen. "
+      .. "Brugt lagring 100% Fuld. Billeder, Cloud Drive og Mail er holdt op med at opdatere. Lagerkapacitet 0 Bytes Ledig. "
+      .. "Dine billeder, videoer, kontakter, filer og personlige data vil gå tabt. Der kræves øjeblikkelig handling for at "
+      .. "rydde op i din skylagring og beskytte dine personlige data.",
+    urls = { "jnry.info/4dRTEO3584YYgL217" },
+    symbols = DMARC,
+    hit = { "ORG_PHISHING_STORAGE_SCAM", "ORG_PHISHING_CLOUDSERVICES", "GOOGLE_AUTOGEN_FREEMAIL" },
+    reject = true,
+  },
+  {
+    name = "Nyhedsbrev fra backupfirma om lagring i skyen (ikke spam)",
+    subject = "Nyt i vores backup",
+    from_name = "Backupfirmaet", from_domain = "backupfirma.example",
+    body = "Med lagring i skyen sikkerhedskopieres dine billeder og dokumenter automatisk hver nat. "
+      .. "Du kan altid se din skylagring og skifte lagringsplan på din side.",
+    urls = { "backupfirma.example/nyheder" },
+    symbols = DMARC,
+    miss = { "ORG_PHISHING_STORAGE_SCAM", "ORG_PHISHING_CLOUDSERVICES" },
+    reject = false,
+  },
+  {
     name = "Ikke hacket side: almindelige mappenavne",
     subject = "Ny ordre",
     from_name = "Webshop", from_domain = "shop.example",

@@ -1,5 +1,9 @@
 # Udgivelser
 
+## 1.45.2 - 26. december 2026
+
+- Lagerpladssvindel: varianter med "lagring i skyen" i stedet for "lagerplads" ("overskredet din lagringsplan", "brugt lagring", "0 bytes ledig", "data vil gå tabt" m.fl.) genkendes og afvises, når de sendes via Google autogen fra Gmail.
+
 ## 1.45.1 - 25. december 2026
 
 - BAUHAUS: `bauhaus.se`, `bauhaus.no` og `bauhaus.info` er kendt som kædens egne domæner, så fælles nordiske kundemails ikke længere tæller som forfalskning.

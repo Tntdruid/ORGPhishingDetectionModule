@@ -1,5 +1,9 @@
 # Ændringslog
 
+## 1.46.0 - 26. december 2026
+
+- Ny forfalskningsgrund `signature-spoof`: mailen er underskrevet af et brand ("Med venlig hilsen, Postnord"), men sendt fra et fremmed domæne og med link til et tredje. Afvises for alle brands. Svar, videresendte mails og mails med links til brandet selv er undtaget.
+
 ## 1.45.2 - 26. december 2026
 
 - Lagerpladssvindel: varianter med "lagring i skyen" i stedet for "lagerplads" ("overskredet din lagringsplan", "brugt lagring", "0 bytes ledig", "data vil gå tabt" m.fl.) genkendes og afvises, når de sendes via Google autogen fra Gmail.

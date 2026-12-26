@@ -543,6 +543,72 @@ local function domain_looks_like_brand(domain, brand, min_exact)
   return false
 end
 
+-- Værter, der ikke er et sted, mailen sender modtageren hen
+local neutral_link_hosts = { "w3.org", "fonts.googleapis.com", "fonts.gstatic.com" }
+
+local farewells = { "hilsen", "hilsner", "mvh", "regards", "hälsning", "hälsningar" }
+
+-- Teksten er underskrevet af brandet: "Med venlig hilsen,\nPostnord"
+local function signed_by_brand(task, keywords)
+  for _, text in ipairs(normalized_mail(task).parts) do
+    text = text:gsub("\194\160", " ")
+    for _, farewell in ipairs(farewells) do
+      local start = 1
+      while true do
+        local s, e = text:find(farewell, start, true)
+        if not s then
+          break
+        end
+        start = e + 1
+        if not is_word_byte(text:byte(s - 1)) and not is_word_byte(text:byte(e + 1)) then
+          local name_at = text:match("^[%s%p]*()", e + 1)
+          name_at = text:match("^fra%s+()", name_at) or name_at
+          for _, kw in ipairs(keywords) do
+            local needle = lower(kw)
+            if text:sub(name_at, name_at + #needle - 1) == needle
+              and not is_word_byte(text:byte(name_at + #needle))
+            then
+              return true
+            end
+          end
+        end
+      end
+    end
+  end
+  return false
+end
+
+-- Mindst ét link til et domæne, der hverken er brandets eller afsenderens, og
+-- ingen links til brandet (en videresendt ægte mail har brandets egne links)
+local function only_third_party_links(task, brand, sender_domain)
+  local third_party = false
+  for _, u in ipairs(task:get_urls() or {}) do
+    local h = u:get_host()
+    if h then
+      h = lower(h):gsub("%.$", "")
+      if domain_matches(h, brand.domains) then
+        return false
+      end
+      if not domain_matches(h, neutral_link_hosts)
+        and base_label(h) ~= base_label(sender_domain)
+      then
+        third_party = true
+      end
+    end
+  end
+  return third_party
+end
+
+-- Svar og videresendte mails kan citere brandets underskrift
+local function is_reply_or_forward(task)
+  if task:get_header("In-Reply-To") or task:get_header("References") then
+    return true
+  end
+  local prefix = lower(task:get_subject() or ""):match("^%s*(%a+)%s*:")
+  return prefix == "re" or prefix == "sv" or prefix == "vs"
+    or prefix == "fw" or prefix == "fwd"
+end
+
 local function check_spoof(task, brand)
   local from = task:get_from('mime')
   local from_dom = from_domain(task)
@@ -639,6 +705,15 @@ local function check_spoof(task, brand)
         return true, "subject-spoof"
       end
     end
+
+    -- Underskrevet af brandet, sendt af en anden og med link til et tredje domæne
+    if not authenticated_brand_trusted_sender(task, brand)
+      and not is_reply_or_forward(task)
+      and only_third_party_links(task, brand, from_dom)
+      and signed_by_brand(task, spoof_keywords)
+    then
+      return true, "signature-spoof"
+    end
   end
 
   return false
@@ -714,8 +789,6 @@ end
 -- Omtale i en mail helt uden links (fx privat korrespondance: "et tilbud fra
 -- Kvickly"). Brand-phishing skal altid sende ofret et sted hen; QR-phishing
 -- uden links fanges af ORG_PHISHING_QR_LURE.
-local neutral_link_hosts = { "w3.org", "fonts.googleapis.com", "fonts.gstatic.com" }
-
 local function linkless_mention(task, brand)
   if brand.no_mention_exemption then
     return false
@@ -1737,6 +1810,7 @@ local reject_spoof_reasons = {
   ["display-name-lookalike"] = true,
   ["sender-domain-forged"] = true,
   ["subject-tag-spoof"] = true,
+  ["signature-spoof"] = true,
 }
 
 -- Lokkemad om betaling/konto. Sammen med misbrug af en platform (Jira-invitation,
@@ -1760,13 +1834,16 @@ local function abuse_lure(task)
     or body_contains(task, abuse_lure_phrases)
 end
 
--- Brandmatch + visningsnavn med forvekslelige tegn eller brandets eget domæne,
--- der fejler DMARC, afvises for alle brands, også uden reject_on_spoof
+-- Brandmatch + visningsnavn med forvekslelige tegn, brandets eget domæne, der
+-- fejler DMARC, eller brandets underskrift på en fremmed mail afvises for alle
+-- brands, også uden reject_on_spoof
 local function spoof_is_homoglyph(task)
   local res = task.get_symbol and task:get_symbol("ORG_PHISHING_SPOOF")
   for _, opt in ipairs(res and res[1] and res[1].options or {}) do
     local o = tostring(opt)
-    if o:match(":display%-name%-homoglyph$") or o:match(":sender%-domain%-forged$") then
+    if o:match(":display%-name%-homoglyph$") or o:match(":sender%-domain%-forged$")
+      or o:match(":signature%-spoof$")
+    then
       return true
     end
   end

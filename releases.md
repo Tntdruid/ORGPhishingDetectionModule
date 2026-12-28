@@ -1,5 +1,9 @@
 # Udgivelser
 
+## 1.47.1 - 28. december 2026
+
+- Butikkers egne pakkebeskeder (fx Gucca.dk med DAO) rammes ikke længere, fordi de linker til deres profil på Facebook, Instagram, Trustpilot m.fl. i bunden. Viderestillinger som `l.facebook.com` tæller stadig som fremmede links.
+
 ## 1.47.0 - 28. december 2026
 
 - Nyt brand `ONECOM`: falske hostingfakturaer i one.com's navn ("onedk.com", "Onekundeservice.com") afvises.

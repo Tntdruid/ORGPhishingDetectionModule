@@ -383,6 +383,23 @@ end
 -- Værter, der ikke siger noget om afsenderen (fx XHTML-namespace)
 local neutral_url_hosts = { "w3.org" }
 
+-- Butikkens egne profiler på sociale medier i bunden af mailen. Kun selve
+-- profilsiderne: viderestillinger (l.facebook.com, youtube.com/redirect) tæller ikke.
+local social_hosts = {
+  ["facebook.com"] = true, ["instagram.com"] = true, ["linkedin.com"] = true,
+  ["youtube.com"] = true, ["tiktok.com"] = true, ["pinterest.com"] = true,
+  ["twitter.com"] = true, ["x.com"] = true, ["trustpilot.com"] = true,
+}
+
+local function is_social_profile(u, host)
+  if not social_hosts[(host:gsub("^www%.", ""):gsub("^dk%.", ""))] then
+    return false
+  end
+  local path = lower(u.get_path and u:get_path() or "")
+  return not (path:find("redir", 1, true) or path:find("l.php", 1, true)
+    or path:find("flx/warn", 1, true) or path:find("safety/go", 1, true))
+end
+
 local function authenticated_carrier_notification(task, brand, sender_domain)
   if not brand.carrier_notification
     or not sender_domain
@@ -408,6 +425,7 @@ local function authenticated_carrier_notification(task, brand, sender_domain)
         and not domain_matches(host, { base_domain(sender_domain) })
         and base_label(host) ~= base_label(sender_domain)
         and not domain_matches(host, neutral_url_hosts)
+        and not is_social_profile(u, host)
       then
         return false
       end

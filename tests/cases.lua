@@ -1599,6 +1599,40 @@ return {
     reject = false,
   },
   {
+    name = "Gucca: ægte pakkebesked med DAO og Facebook-link i bunden (ikke spam)",
+    subject = "Track & Trace til din forsendelse fra Gucca.dk",
+    from_name = "Kundeservice - gucca.dk", from_domain = "gucca.dk",
+    body = "Hej. Der er en pakke på vej fra Gucca.dk. Dit pakkenummer er 00057151273953289151, og du kan følge forsendelsen her. "
+      .. "Leveres med DAO. Vi har sendt din pakke med DAO, som kører pakker ud 365 dage om året. "
+      .. "Med venlig hilsen Kundeservice - Gucca.dk. Gå til Gucca.dk Facebook",
+    urls = { "www.gucca.dk", "content.gucca.dk/img_v5/logo.png", "www.dao.as/privat/find-din-pakke", "www.facebook.com/guccadk" },
+    symbols = DMARC, dmarc_policy = "none",
+    miss = { "ORG_PHISHING_DAO", "ORG_PHISHING_SPOOF" },
+    reject = false,
+  },
+  {
+    name = "Pakkebesked med DAO og Facebooks viderestilling undtages ikke",
+    subject = "Track & Trace til din forsendelse fra Gucca.dk",
+    from_name = "Kundeservice - gucca.dk", from_domain = "gucca.dk",
+    body = "Hej. Der er en pakke på vej fra Gucca.dk. Dit pakkenummer er 00057151273953289151, og du kan følge forsendelsen her. "
+      .. "Leveres med DAO. Vi har sendt din pakke med DAO, som kører pakker ud 365 dage om året. "
+      .. "Med venlig hilsen Kundeservice - Gucca.dk. Gå til Gucca.dk Facebook",
+    urls = { "www.gucca.dk", "content.gucca.dk/img_v5/logo.png", "www.dao.as/privat/find-din-pakke", "l.facebook.com/l.php" },
+    symbols = DMARC, dmarc_policy = "none",
+    hit = { "ORG_PHISHING_DAO" },
+  },
+  {
+    name = "Pakkebesked med DAO og YouTubes viderestilling undtages ikke",
+    subject = "Track & Trace til din forsendelse fra Gucca.dk",
+    from_name = "Kundeservice - gucca.dk", from_domain = "gucca.dk",
+    body = "Hej. Der er en pakke på vej fra Gucca.dk. Dit pakkenummer er 00057151273953289151, og du kan følge forsendelsen her. "
+      .. "Leveres med DAO. Vi har sendt din pakke med DAO, som kører pakker ud 365 dage om året. "
+      .. "Med venlig hilsen Kundeservice - Gucca.dk. Gå til Gucca.dk Facebook",
+    urls = { "www.gucca.dk", "content.gucca.dk/img_v5/logo.png", "www.dao.as/privat/find-din-pakke", "www.youtube.com/redirect" },
+    symbols = DMARC, dmarc_policy = "none",
+    hit = { "ORG_PHISHING_DAO" },
+  },
+  {
     name = "Ikke hacket side: almindelige mappenavne",
     subject = "Ny ordre",
     from_name = "Webshop", from_domain = "shop.example",

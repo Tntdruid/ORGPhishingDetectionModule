@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.46.0-blue?style=flat-square" alt="Version 1.46.0">
+  <img src="https://img.shields.io/badge/version-1.47.0-blue?style=flat-square" alt="Version 1.47.0">
   <img src="https://img.shields.io/badge/Rspamd-4.2.0+-green?style=flat-square" alt="Rspamd 4.2.0+">
   <img src="https://img.shields.io/badge/Lua-5.1-blueviolet?style=flat-square" alt="Lua 5.1">
   <img src="https://img.shields.io/badge/status-production_success-success?style=flat-square" alt="Production success">
@@ -162,6 +162,7 @@ URL- og afsenderdomæner matches uden hensyn til store og små bogstaver. Underd
 | `ORG_PHISHING_STORAGE_SCAM` | Mindst tre forskellige trusler om sletning pga. fuld lagerplads (fx "lagergrænsen", "kan blive slettet", "frigør plads") fra en afsender, der ikke er en rigtig lagerudbyder | 10.0 |
 | `ORG_PHISHING_MESSENGER_LURE` | Freemail-afsender til skjulte modtagere, hvor de eneste links går til WhatsApp, Telegram e.l. | 7.0 |
 | `ORG_PHISHING_DELIVERY_SCAM` | Mindst tre vendinger om mislykket levering (fx "attempted delivery", "arrange redelivery", "collection hub") fra en afsender, der ikke er en ægte transportør; visningsnavnet "<Navn>Delivery" afviser | 10.0 |
+| `ORG_PHISHING_HOSTING_SCAM` | Betalingskrav for domæne eller hosting med mindst tre typiske vendinger (fx "gemte betalingsmetode", "afbrydelse af dine tjenester") og uden link til afsenderens eget domæne | 10.0 |
 | `ORG_PHISHING_REJECTED` | Markør, når modulet selv afviser en mail; bruges til automatisk fuzzy-læring | 0.0 |
 | `ORG_PHISHING_FREEMAIL` | Brandmatch fra en freemail-afsender (fx gmail.com) med links til andre domæner end brandets | 5.0 |
 | `ORG_PHISHING_REJECT` | Postfilter, der afviser mailen ved brandmatch + forfalskning for brands med `reject_on_spoof = true` | – |
@@ -204,6 +205,16 @@ De individuelle brandsymboler dækker i øjeblikket:
 - Arbejdernes Landsbank
 - Nykredit
 - Nets
+- One.com
+- Simply.com
+- DanDomain
+- Microsoft
+- Meta (Facebook og Instagram)
+- Amazon
+- Norton
+- McAfee
+- Disney+
+- HBO Max
 - PayPal
 - EasyPark
 - Klarna

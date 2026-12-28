@@ -450,6 +450,8 @@ local lookalike_stoplist = {
   lunar = true, davidsen = true, brugsen = true, mktmail = true,
   yourserver = true, pakkeshop = true, silvan = true, matas = true,
   bilka = true, hiper = true, nemlig = true, norlys = true, telia = true,
+  office = true, azure = true, simply = true, norton = true, disney = true,
+  metamail = true, gendigital = true,
 }
 
 local function brand_labels(brand)
@@ -530,7 +532,9 @@ local function sender_labels(domain)
 end
 
 local function domain_looks_like_brand(domain, brand, min_exact)
-  if not domain or domain_matches(domain, brand.domains) then
+  if not domain or domain_matches(domain, brand.domains)
+    or domain_matches(domain, brand.related_domains)
+  then
     return false
   end
   for _, label in ipairs(sender_labels(domain)) do
@@ -1359,6 +1363,67 @@ rspamd_config:register_symbol({
       shown[i] = found[i]
     end
     return true, shown
+  end,
+})
+
+---------------------------------------------------------------------------
+-- FALSK FAKTURA FOR DOMÆNE ELLER HOSTING
+---------------------------------------------------------------------------
+
+-- Navnet på udbyderen skifter ("onedk.com", "Onekundeservice.com" ...), men
+-- mailen truer med at lukke domæne eller hosting og linker aldrig til
+-- afsenderens eget domæne. En ægte udbyder linker til sin egen kundeside.
+local hosting_words = {
+  "hostingtjenester", "hostingtjeneste", "hosting", "webhosting", "webhotel",
+  "dit domæne", "dine domæner", "domænenavn",
+}
+
+local hosting_payment_phrases = {
+  "månedlige faktura", "skyldige beløb", "gemte betalingsmetode",
+  "gennemføre betalingen manuelt", "betalingsfristen", "betalingsfrist udløber",
+  "manglende betaling", "afbrydelse af dine tjenester",
+  "betalingen kunne ikke gennemføres", "opdater dine betalingsoplysninger",
+  "blive suspenderet", "blive deaktiveret", "valgt os som din udbyder",
+}
+
+rspamd_config:register_symbol({
+  name = "ORG_PHISHING_HOSTING_SCAM",
+  score = 10.0,
+  description = "Betalingskrav for domæne/hosting uden link til afsenderens eget domæne",
+  group = "phishing_meta",
+
+  callback = function(task)
+    if is_reply_or_forward(task) or authenticated_trusted_sender(task) then
+      return false
+    end
+    if not (subject_contains(task, hosting_words) or body_contains(task, hosting_words)) then
+      return false
+    end
+    local sender_label = base_label(from_domain(task))
+    local foreign = false
+    for _, u in ipairs(task:get_urls() or {}) do
+      local h = u:get_host()
+      if h then
+        h = lower(h):gsub("%.$", "")
+        if base_label(h) == sender_label then
+          return false
+        end
+        foreign = foreign or not domain_matches(h, neutral_link_hosts)
+      end
+    end
+    if not foreign then
+      return false
+    end
+    local found = 0
+    for _, phrase in ipairs(hosting_payment_phrases) do
+      if subject_contains(task, { phrase }) or body_contains(task, { phrase }) then
+        found = found + 1
+      end
+    end
+    if found < 3 then
+      return false
+    end
+    return true, tostring(found) .. " phrases"
   end,
 })
 

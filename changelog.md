@@ -1,5 +1,11 @@
 # Ændringslog
 
+## 1.47.0 - 28. december 2026
+
+- Nyt brand `ONECOM`: falske hostingfakturaer i one.com's navn ("onedk.com", "Onekundeservice.com") afvises.
+- Nyt symbol `ORG_PHISHING_HOSTING_SCAM`: betalingskrav for domæne eller hosting med mindst tre typiske vendinger og uden link til afsenderens eget domæne, uanset hvilket udbydernavn der bruges.
+- Nye brands: Microsoft, Simply.com, DanDomain, Meta (Facebook og Instagram), Amazon, Norton, McAfee, Disney+ og HBO Max. De kræver snævre vendinger om konto eller betaling, så almindelig omtale (fx "Følg os på Facebook") ikke rammer.
+
 ## 1.46.0 - 26. december 2026
 
 - Ny forfalskningsgrund `signature-spoof`: mailen er underskrevet af et brand ("Med venlig hilsen, Postnord"), men sendt fra et fremmed domæne og med link til et tredje. Afvises for alle brands. Svar, videresendte mails og mails med links til brandet selv er undtaget.

@@ -1,3 +1,56 @@
+-- Snævre kontekstvendinger til brands, som mange ægte mails nævner i forbifarten
+-- (fx "Følg os på Facebook"). De erstatter den brede fælles kontekst i modulet.
+local account_context = {
+  "adgangskode udløber", "adgangskoden udløber", "adgangskode er udløbet",
+  "behold den samme adgangskode", "behold nuværende adgangskode", "konto er låst",
+  "konto er blevet låst", "konto er spærret", "konto er blevet spærret", "konto er suspenderet",
+  "konto er blevet suspenderet", "konto vil blive suspenderet", "konto vil blive deaktiveret",
+  "konto vil blive lukket", "konto vil blive slettet", "konto bliver slettet", "bekræft din konto",
+  "verificer din konto", "bekræft din identitet", "usædvanlig aktivitet", "usædvanligt login",
+  "mistænkelig aktivitet", "password expires", "password will expire", "password has expired",
+  "password is about to expire", "keep current password", "keep same password",
+  "account has been suspended", "account will be suspended", "account has been locked",
+  "account will be deactivated", "account will be disabled", "verify your account",
+  "confirm your identity", "unusual activity", "unusual sign-in activity", "suspicious activity",
+}
+local payment_context = {
+  "abonnement er udløbet", "abonnement udløber", "abonnementet er udløbet", "abonnementet udløber",
+  "abonnement er blevet suspenderet", "abonnement er sat på pause", "abonnement er blevet fornyet",
+  "abonnementet er blevet fornyet", "medlemskab udløber", "medlemskab er udløbet",
+  "forny dit abonnement", "betaling mislykkedes", "betalingen mislykkedes", "betaling blev afvist",
+  "betalingen blev afvist", "kunne ikke behandle din betaling", "problem med din betaling",
+  "betalingen kunne ikke gennemføres", "opdater din betaling", "opdater din betalingsmetode",
+  "opdater dine betalingsoplysninger", "opdatere dine betalingsoplysninger", "subscription has expired",
+  "subscription will expire", "subscription expired", "subscription has been renewed", "auto-renewal",
+  "payment failed", "payment was declined", "payment declined", "update your payment",
+}
+local hosting_context = {
+  "domæne udløber", "domænet udløber", "domæne er udløbet", "domænet er udløbet",
+  "fornyelse af dit domæne", "forny dit domæne", "ubetalt faktura", "manglende betaling",
+  "gemte betalingsmetode", "betalingsfristen", "afbrydelse af dine tjenester", "blive suspenderet",
+  "blive deaktiveret", "betalingen mislykkedes", "betalingen kunne ikke gennemføres",
+  "opdater dine betalingsoplysninger", "opdater din betalingsmetode", "postkasse er fuld",
+  "adgangskode udløber", "bekræft din konto",
+}
+
+-- Samler flere kontekstlister til én
+local function join(...)
+  local all = {}
+  for _, list in ipairs({ ... }) do
+    for _, phrase in ipairs(list) do
+      all[#all + 1] = phrase
+    end
+  end
+  return all
+end
+
+-- Teleselskaber og butikker, der sælger streaming og antivirus med i pakken
+local resellers = {
+  "yousee.dk", "telenor.dk", "telia.dk", "3.dk", "telmore.dk", "cbb.dk", "oister.dk",
+  "norlys.dk", "stofa.dk", "hiper.dk", "waoo.dk", "fastspeed.dk", "allente.dk",
+  "elgiganten.dk", "power.dk", "proshop.dk", "komplett.dk",
+}
+
 return {
 
   YOUSEE = {
@@ -558,6 +611,187 @@ return {
     },
   },
 
+  ONECOM = {
+    symbol = "ORG_PHISHING_ONECOM",
+    score = 8.0,
+    reject_on_spoof = true,
+    keywords = {
+      "one.com",
+      -- Opdigtede navne fra falske hostingfakturaer
+      "onedk.com",
+      "onekundeservice",
+      "one.com kundeservice",
+    },
+    extra_context_keywords = {
+      "hostingtjenester", "webhotel", "gemte betalingsmetode",
+      "betalingen", "betalingsfristen", "betalingsmetode", "manglende betaling",
+    },
+    -- group.one er udeladt: "group" ville ligne alt for mange afsenderdomæner
+    domains = {
+      "one.com",
+    },
+    url_requires_context = true,
+  },
+  MICROSOFT = {
+    symbol = "ORG_PHISHING_MICROSOFT",
+    score = 8.0,
+    reject_on_spoof = true,
+    keywords = {
+      "microsoft", "office 365", "office365", "onedrive", "sharepoint",
+      -- "outlook" alene er udeladt: "Hent Outlook til iOS" står i private mails
+      "outlook support", "outlook web", "outlook-konto",
+    },
+    spoof_keywords = {
+      "microsoft", "office 365", "office365", "onedrive", "sharepoint", "outlook support",
+    },
+    context_keywords = join(account_context, {
+      "postkasse er fuld", "postkassen er fuld", "tilbageholdte beskeder", "mailbox is full",
+      "mailbox is almost full", "undelivered messages", "messages are on hold",
+    }),
+    domains = {
+      "microsoft.com", "microsoftonline.com", "office.com", "office365.com", "sharepoint.com",
+      "sharepointonline.com", "onedrive.com", "azure.com", "xbox.com",
+    },
+    -- Kunders egne afsendere: hverken brandet selv eller en efterligning
+    related_domains = {
+      "onmicrosoft.com",
+    },
+    url_requires_context = true,
+  },
+  SIMPLY = {
+    symbol = "ORG_PHISHING_SIMPLY",
+    score = 8.0,
+    reject_on_spoof = true,
+    keywords = {
+      "simply.com", "unoeuro",
+    },
+    spoof_keywords = {
+      "simply.com", "simply kundeservice", "simply support", "unoeuro",
+    },
+    context_keywords = hosting_context,
+    domains = {
+      "simply.com", "unoeuro.com",
+    },
+    url_requires_context = true,
+  },
+  DANDOMAIN = {
+    symbol = "ORG_PHISHING_DANDOMAIN",
+    score = 8.0,
+    reject_on_spoof = true,
+    keywords = {
+      "dandomain",
+    },
+    context_keywords = hosting_context,
+    domains = {
+      "dandomain.dk", "team.blue",
+    },
+    url_requires_context = true,
+  },
+  META = {
+    symbol = "ORG_PHISHING_META",
+    score = 8.0,
+    reject_on_spoof = true,
+    keywords = {
+      "facebook", "instagram", "meta business", "meta support", "meta for business",
+    },
+    context_keywords = {
+      "facebook-side vil", "facebook-side er", "facebook-konto vil", "facebook-konto er",
+      "instagram-konto vil", "instagram-konto er", "din side vil blive", "siden vil blive slettet",
+      "krænkelse af ophavsret", "overtrædelse af ophavsret", "krænker ophavsretten",
+      "fællesskabsregler", "indsend en appel", "annoncekonto er", "facebook page has been",
+      "facebook page will be", "facebook account has been", "facebook account will be",
+      "instagram account has been", "instagram account will be", "your page will be",
+      "your page has been", "community standards", "copyright infringement", "submit an appeal",
+      "ad account has been",
+    },
+    domains = {
+      "facebook.com", "facebookmail.com", "instagram.com", "meta.com", "metamail.com", "fb.com",
+      "whatsapp.com",
+    },
+    url_requires_context = true,
+  },
+  AMAZON = {
+    symbol = "ORG_PHISHING_AMAZON",
+    score = 8.0,
+    reject_on_spoof = true,
+    keywords = {
+      "amazon", "prime video",
+    },
+    context_keywords = join(account_context, payment_context, {
+      "ordre er sat på hold", "order is on hold", "uautoriseret køb", "unauthorized purchase",
+    }),
+    domains = {
+      "amazon.com", "amazon.de", "amazon.co.uk", "amazon.se", "amazon.dk", "amazon.fr", "amazon.it",
+      "amazon.es", "amazon.nl", "amazon.pl", "primevideo.com",
+    },
+    -- Kunders egne afsendere: hverken brandet selv eller en efterligning
+    related_domains = {
+      "amazonaws.com", "amazonses.com",
+    },
+    url_requires_context = true,
+  },
+  NORTON = {
+    symbol = "ORG_PHISHING_NORTON",
+    score = 8.0,
+    reject_on_spoof = true,
+    keywords = {
+      "norton", "nortonlifelock",
+    },
+    context_keywords = join(payment_context, {
+      "enhed er ikke beskyttet", "computer er ikke beskyttet", "computer er i fare", "virus fundet",
+      "device is at risk", "device is not protected", "viruses detected",
+    }),
+    domains = {
+      "norton.com", "nortonlifelock.com", "lifelock.com", "gendigital.com",
+    },
+    trusted_mention_senders = resellers,
+    url_requires_context = true,
+  },
+  MCAFEE = {
+    symbol = "ORG_PHISHING_MCAFEE",
+    score = 8.0,
+    reject_on_spoof = true,
+    keywords = {
+      "mcafee",
+    },
+    context_keywords = join(payment_context, {
+      "enhed er ikke beskyttet", "computer er ikke beskyttet", "computer er i fare", "virus fundet",
+      "device is at risk", "device is not protected", "viruses detected",
+    }),
+    domains = {
+      "mcafee.com",
+    },
+    trusted_mention_senders = resellers,
+    url_requires_context = true,
+  },
+  DISNEYPLUS = {
+    symbol = "ORG_PHISHING_DISNEYPLUS",
+    score = 8.0,
+    reject_on_spoof = true,
+    keywords = {
+      "disney+", "disney plus", "disneyplus",
+    },
+    context_keywords = join(account_context, payment_context),
+    domains = {
+      "disneyplus.com", "disney.com",
+    },
+    trusted_mention_senders = resellers,
+    url_requires_context = true,
+  },
+  HBOMAX = {
+    symbol = "ORG_PHISHING_HBOMAX",
+    score = 8.0,
+    reject_on_spoof = true,
+    keywords = {
+      "hbo max", "hbomax", "hbo",
+    },
+    context_keywords = join(account_context, payment_context),
+    domains = {
+      "hbomax.com", "max.com", "hbo.com",
+    },
+    trusted_mention_senders = resellers,
+    url_requires_context = true,
+  },
   PUNKTUMDK = {
     symbol = "ORG_PHISHING_PUNKTUMDK",
     score = 8.5,

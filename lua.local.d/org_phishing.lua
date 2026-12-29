@@ -1344,6 +1344,10 @@ local storage_scam_phrases = {
   -- Varianter med "lagring" i stedet for "lagerplads"
   "lagring i skyen", "din skylagring", "overskredet din lagring", "brugt lagring",
   "0 bytes ledig", "holdt op med at opdatere", "data vil gå tabt",
+  -- Blød udgave uden trusler ("Se lagerpladsmuligheder"). "lagerstatus" og
+  -- "ledig plads" er udeladt: webshops og lagerhoteller bruger dem
+  "fylde lageret", "lagerforbrug", "lagermuligheder", "nye uploads",
+  "lagerpladsen er begrænset", "plads til dine filer",
   -- Tysk
   "speicherplatz", "cloud-speicher", "speichergrenze", "vollständig belegt",
   "sicherungskopien", "maximale kapazität",

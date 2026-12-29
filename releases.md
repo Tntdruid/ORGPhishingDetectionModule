@@ -1,5 +1,9 @@
 # Udgivelser
 
+## 1.47.2 - 29. december 2026
+
+- Lagerpladssvindel: den bløde udgave uden trusler ("Se lagerpladsmuligheder", "lagerforbrug", "fylde lageret", "nye uploads") genkendes.
+
 ## 1.47.1 - 28. december 2026
 
 - Butikkers egne pakkebeskeder (fx Gucca.dk med DAO) rammes ikke længere, fordi de linker til deres profil på Facebook, Instagram, Trustpilot m.fl. i bunden. Viderestillinger som `l.facebook.com` tæller stadig som fremmede links.

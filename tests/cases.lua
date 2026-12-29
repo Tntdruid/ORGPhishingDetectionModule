@@ -1633,6 +1633,29 @@ return {
     hit = { "ORG_PHISHING_DAO" },
   },
   {
+    name = "Lagersvindel: blød udgave uden trusler (Lagerplads Service via choosepad.com)",
+    subject = "Er dine filer i fare for at fylde lageret, Ove?",
+    from_name = "Lagerplads Service", from_domain = "choosepad.com",
+    body = "LAGERPLADS INFORMATION\nET HURTIGT TJEK AF DIN LAGERPLADS\nEr der stadig plads til dine filer?\nHvis din lagerplads er ved "
+      .. "at være fyldt, kan det være en god idé at gennemgå dine muligheder.\nTJEK DIN LAGERSTATUS\nLagerforbrug og ledig plads "
+      .. "afhænger af din konto og den valgte tjeneste.\nNår lagerpladsen er begrænset, kan synkronisering og nye uploads blive "
+      .. "påvirket. Se de tilgængelige lagermuligheder, før du beslutter, hvad du vil gøre.\nSE LAGERPLADSMULIGHEDER\n"
+      .. "Kontrollér altid lagerstatus hos den tjeneste, du bruger. Vi er ikke Google eller Google Drive.",
+    urls = { "ut78.choosepad.com/ga/click/2-270330" },
+    symbols = DMARC, dmarc_policy = "none",
+    hit = { "ORG_PHISHING_STORAGE_SCAM" },
+  },
+  {
+    name = "Lagerhotel og webshop: lagerplads, lagermuligheder og lagerstatus (ikke spam)",
+    subject = "Lagerstatus og ledig plads",
+    from_name = "Lagerhotellet", from_domain = "lagerhotel.example",
+    body = "Vi har ledig plads i Herning. Se vores lagermuligheder, og lej en lagerplads fra 1. februar. Lagerstatus på flyttekasser: på lager.",
+    urls = { "lagerhotel.example" },
+    symbols = DMARC,
+    miss = { "ORG_PHISHING_STORAGE_SCAM" },
+    reject = false,
+  },
+  {
     name = "Ikke hacket side: almindelige mappenavne",
     subject = "Ny ordre",
     from_name = "Webshop", from_domain = "shop.example",

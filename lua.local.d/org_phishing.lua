@@ -849,6 +849,30 @@ local function mention_only(task, brand)
   return not has_persona(task, brand)
 end
 
+-- Brandets navn på et fremmed topdomæne (fx brobizz.fr) med brandet som
+-- visningsnavn. Kræver ingen kontekstord: teksten kan være harmløs eller skjult
+-- for rspamd. Kun brands med reject_on_spoof, da andre kan have ukendte
+-- udenlandske domæner (fx nordea.se).
+local function brand_name_on_other_tld(task, brand)
+  local sender_domain = from_domain(task)
+  if not brand.reject_on_spoof or not sender_domain
+    or domain_matches(sender_domain, brand.domains)
+    or domain_matches(sender_domain, brand.related_domains)
+  then
+    return false
+  end
+  local label = base_label(lower(sender_domain)):gsub("%-", "")
+  if #label < 6 then
+    return false
+  end
+  for _, bl in ipairs(brand_labels(brand)) do
+    if label == bl then
+      return header_contains(task, "From", brand.spoof_keywords or brand.keywords)
+    end
+  end
+  return false
+end
+
 local function check_brand(task, brand)
   local reasons = {}
 
@@ -878,6 +902,10 @@ local function check_brand(task, brand)
 
   if context_match and keyword_match then
     reasons[#reasons+1] = "context"
+  end
+
+  if brand_name_on_other_tld(task, brand) then
+    reasons[#reasons+1] = "other-tld"
   end
 
   if org_debug and (keyword_match or url_match) then

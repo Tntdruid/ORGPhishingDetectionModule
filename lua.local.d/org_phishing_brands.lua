@@ -1033,7 +1033,11 @@ return {
     domains = {
       "brobizz.dk",
       "brobizz.com",
+      -- Samme koncern (Sund & Bælt)
+      "storebaelt.dk",
     },
+    url_requires_context = true,
+    reject_on_spoof = true,
   },
 
   KLARNA = {

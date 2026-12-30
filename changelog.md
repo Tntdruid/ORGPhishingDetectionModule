@@ -1,5 +1,10 @@
 # Ændringslog
 
+## 1.47.3 - 30. december 2026
+
+- Et brands navn på et fremmed topdomæne (fx `brobizz.fr`) med brandet som afsendernavn genkendes nu også uden ord om konto eller betaling. Gælder brands med `reject_on_spoof`.
+- BroBizz: forfalskninger afvises nu direkte (`reject_on_spoof`), og `storebaelt.dk` er tilføjet som ægte domæne.
+
 ## 1.47.2 - 29. december 2026
 
 - Lagerpladssvindel: den bløde udgave uden trusler ("Se lagerpladsmuligheder", "lagerforbrug", "fylde lageret", "nye uploads") genkendes.
